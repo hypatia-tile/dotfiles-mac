@@ -1,0 +1,97 @@
+# Re-run the jobs of a workflow run that GitHub never gave a runner
+# (ADR 0040, #367).
+#
+# macOS arm64 runners are sometimes short: a job then waits about fifteen
+# minutes and is cancelled with the annotation "The job was not acquired by
+# Runner of type hosted even after multiple attempts", without running a
+# step. Both lock rounds of 2026-11-30 met it. Such a job says nothing about
+# the change, so it is re-run, up to `max-attempts` attempts in all; the
+# owner decided on two re-runs (#367).
+#
+# A failure of any other kind is never re-run: it is a finding.
+#
+# The job waits for each re-run itself rather than relying on the re-run to
+# trigger this workflow again, because a re-run started with GITHUB_TOKEN
+# may not trigger `workflow_run`. Callers therefore start it for a run's
+# first attempt only.
+#
+# Reusable, so emacs-flake and nix-packages call the same logic: the caller
+# passes the run, and its own GITHUB_TOKEN with `actions: write` and
+# `checks: read`.
+
+name: Retry capacity failures (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      run-id:
+        description: The workflow run to inspect and re-run.
+        type: string
+        required: true
+      max-attempts:
+        description: Attempts in all, the first included.
+        type: number
+        default: 3
+    outputs:
+      exhausted:
+        description: "'true' when the last attempt also had jobs that never got a runner."
+        value: ${{ jobs.retry.outputs.exhausted }}
+
+jobs:
+  retry:
+    name: Re-run jobs that never got a runner
+    runs-on: ubuntu-latest
+    # Three attempts of a macOS job: each can wait fifteen minutes for a
+    # runner and then build for about twenty.
+    timeout-minutes: 180
+    permissions:
+      actions: write
+      checks: read
+    outputs:
+      exhausted: ${{ steps.retry.outputs.exhausted }}
+    steps:
+      - name: Inspect the run, and re-run capacity failures
+        id: retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run-id }}
+          MAX_ATTEMPTS: ${{ inputs.max-attempts }}
+        run: |
+          set -euo pipefail
+          exhausted=false
+          while :; do
+            attempt=$(gh api "repos/$REPO/actions/runs/$RUN_ID" -q .run_attempt)
+            mapfile -t failed < <(gh api --paginate \
+              "repos/$REPO/actions/runs/$RUN_ID/attempts/$attempt/jobs" \
+              -q '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .id')
+            if [ "${#failed[@]}" -eq 0 ]; then
+              # Also the case of a run that never had a job, such as the one
+              # GitHub creates for a PR opened with GITHUB_TOKEN.
+              echo "Attempt $attempt has no failed job: nothing to re-run."
+              break
+            fi
+            real=false
+            for id in "${failed[@]}"; do
+              if ! gh api "repos/$REPO/check-runs/$id/annotations" -q '.[].message' |
+                grep -qF 'was not acquired by Runner'; then
+                echo "Job $id of attempt $attempt failed for another reason: not re-run."
+                real=true
+              fi
+            done
+            [ "$real" = false ] || break
+            if [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
+              echo "::warning::Attempt $attempt of $MAX_ATTEMPTS: its failed jobs were again never given a runner."
+              exhausted=true
+              break
+            fi
+            echo "Attempt $attempt: no failed job was given a runner. Re-running them."
+            gh run rerun "$RUN_ID" --failed -R "$REPO"
+            until [ "$(gh api "repos/$REPO/actions/runs/$RUN_ID" -q .run_attempt)" -gt "$attempt" ]; do
+              sleep 15
+            done
+            until [ "$(gh api "repos/$REPO/actions/runs/$RUN_ID" -q .status)" = completed ]; do
+              sleep 60
+            done
+          done
+          echo "exhausted=$exhausted" >>"$GITHUB_OUTPUT"

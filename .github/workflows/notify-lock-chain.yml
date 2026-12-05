@@ -1,0 +1,62 @@
+# Tell the owner something about the lock-update chain (ADR 0040, #367).
+#
+# The owner decided on one long-lived status issue in this repository, with
+# the label `lock-chain`: the workflows comment on it and mention the owner,
+# which reaches them through GitHub's notifications. It is used when a
+# check holds a lock PR, and when a merged lock here waits for a switch.
+#
+# Reusable, so emacs-flake and nix-packages notify the same way. A caller in
+# another repository passes the GitHub App's ID and private key, because its
+# own GITHUB_TOKEN cannot comment here. A caller in this repository may
+# leave them out and use its GITHUB_TOKEN, with `issues: write`.
+
+name: Notify the lock chain's status issue (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      message:
+        description: What happened, in Markdown, with a link to the run or PR.
+        type: string
+        required: true
+      app-id:
+        description: The GitHub App's ID. Empty to use the caller's GITHUB_TOKEN.
+        type: string
+        default: ''
+    secrets:
+      app-private-key:
+        description: The GitHub App's private key, when app-id is set.
+        required: false
+
+jobs:
+  notify:
+    name: Comment on the lock-chain issue
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Mint a token for this repository
+        id: app
+        if: inputs.app-id != ''
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+          owner: hypatia-tile
+          repositories: dotfiles-mac
+
+      - name: Comment, mentioning the owner
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          MESSAGE: ${{ inputs.message }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          issue=$(gh issue list -R hypatia-tile/dotfiles-mac --label lock-chain --state open \
+            --json number -q '.[0].number')
+          if [ -z "$issue" ]; then
+            echo "::error::No open issue with the label lock-chain in hypatia-tile/dotfiles-mac."
+            exit 1
+          fi
+          printf '@hypatia-tile %s\n\n<sub>Posted by [this run](%s).</sub>\n' "$MESSAGE" "$SOURCE" |
+            gh issue comment "$issue" -R hypatia-tile/dotfiles-mac --body-file -
