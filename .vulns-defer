@@ -1,3 +1,2 @@
 # Runtime deferrals read by vulns (config/bin/vulns): name@version<TAB>until<TAB>reason.
 # They cover this repository's devShell. The host's are nix-packages' (ADR 0037).
-python@3.14.8	2026-11-21	3.14.10 is in nixpkgs-unstable; it reaches this devShell through nix-packages' lock PR of 2026-11-14 and this repository's next lock PR (hypatia-tile/nix-packages#6)
