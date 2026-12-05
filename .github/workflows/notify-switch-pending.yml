@@ -1,0 +1,29 @@
+# Tell the owner that a switch is waiting (ADR 0040, decision 7; #367).
+#
+# Lock PRs merge themselves, so a new flake.lock can land on main without
+# the owner doing anything. The switch stays theirs (ADR 0003): this
+# comments on the lock-chain issue, and bin/running-main-check.sh --hook
+# says the same at the start of the next agent session.
+#
+# Any push that changes flake.lock does, not only the weekly one.
+
+name: Notify that a switch is waiting
+
+on:
+  push:
+    branches: [main]
+    paths: [flake.lock]
+
+permissions: {}
+
+jobs:
+  notify:
+    permissions:
+      issues: write
+    uses: ./.github/workflows/notify-lock-chain.yml
+    with:
+      message: >-
+        A new `flake.lock` is on main
+        ([${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})).
+        The machine takes it at your next switch: `git switch main && git pull --ff-only &&
+        sudo darwin-rebuild switch --flake .`

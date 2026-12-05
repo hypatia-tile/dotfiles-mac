@@ -34,6 +34,8 @@ pre-commit:
       run: bin/lib/hook-files.sh staged bin/check-skills.sh
     agent-guard:
       run: bin/lib/hook-files.sh staged bin/check-agent-guard.sh
+    closure-diff:
+      run: bin/lib/hook-files.sh staged bin/check-closure-diff-cases.sh
     zsh:
       run: bin/lib/hook-files.sh staged bin/check-zsh.sh
     abbr:

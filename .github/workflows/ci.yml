@@ -8,6 +8,14 @@ on:
 permissions:
   contents: read
 
+# The jobs named "Lock PR: …" are the review of the weekly lock PR, made into
+# checks so that it can merge itself (ADR 0040, decision 4). They run only
+# for the branch DeterminateSystems/update-flake-lock pushes,
+# `update_flake_lock_action`, and are skipped otherwise, which a required
+# check counts as passed. A job's `if` cannot read `env`, so the branch name
+# is written out in each. hypatia-tile/nix-packages runs the same checks on
+# its own lock PR.
+
 jobs:
   # Every job below is gated on what actually changed, so the test that runs
   # is the one that can fail for the thing that moved (ADR 0022). Gated jobs
@@ -92,14 +100,103 @@ jobs:
           gate zsh check-zsh.sh check-abbr.sh
           gate nvim check-stylua.sh check-nvim.sh check-luals.sh
 
+  lock-only:
+    name: 'Lock PR: flake.lock only'
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: The diff is flake.lock and nothing else
+        # Anything else on the branch means the update misfired.
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          files=$(git diff --name-only --no-renames "$BASE...$HEAD")
+          printf '%s\n' "$files"
+          if [ "$files" != flake.lock ]; then
+            echo "::error::A lock PR must change flake.lock only."
+            exit 1
+          fi
+
+  emacs-cache:
+    name: 'Lock PR: Emacs in hypatia-emacs.cachix.org'
+    # Evaluation only, so Linux will do: the host's pkgs.myEmacs evaluates
+    # to the same path with --eval-system x86_64-linux (measured
+    # 2026-12-05). It runs first because a miss would cost the flake job a
+    # twenty-minute Emacs build, and the owner's switch the same; the flake
+    # job waits for it.
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: Every host's Emacs is already in the cache
+        run: |
+          set -euo pipefail
+          hosts=$(nix eval .#darwinConfigurations --no-update-lock-file --raw \
+            --apply 'hs: builtins.concatStringsSep "\n" (builtins.attrNames hs)')
+          missing=0
+          for host in $hosts; do
+            out=$(nix eval --raw --no-update-lock-file ".#darwinConfigurations.$host.pkgs.myEmacs.outPath")
+            echo "$host: $out"
+            if ! nix path-info --store https://hypatia-emacs.cachix.org "$out"; then
+              echo "::error::$out is not in hypatia-emacs.cachix.org: emacs-flake has not built the Emacs this nixpkgs asks for yet."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  vulns:
+    name: 'Lock PR: vulns reports nothing blocking'
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: vulns repo
+        # Exit 1 is a blocking finding, 2 a failed check; both fail the job.
+        # Deferrals in .vulns-defer apply as usual. It needs bash 5,
+        # osv-scanner, jq, curl, git and nix; the first three come from the
+        # nixpkgs this PR locks, through nix-packages.
+        run: |
+          nix shell --inputs-from . nixpkgs#bash nixpkgs#osv-scanner nixpkgs#jq \
+            -c bash config/bin/vulns repo . --fresh
+
   flake:
     name: Flake check & system closure build
     runs-on: macos-15
-    needs: changes
+    needs: [changes, emacs-cache]
     # Always build on pushes to main (keeps the Nix cache warm); on PRs,
-    # only when the closure can actually change.
-    if: github.event_name == 'push' || needs.changes.outputs.build == 'true'
+    # only when the closure can actually change. emacs-cache is skipped
+    # outside lock PRs, so the default success() would skip this job with it.
+    if: >-
+      !cancelled() && needs.changes.result == 'success' &&
+      (github.event_name == 'push' || needs.changes.outputs.build == 'true')
+    outputs:
+      closure-diff: ${{ steps.closure.outputs.diff }}
+      closure-produced: ${{ steps.closure.outputs.produced }}
     steps:
+      - name: Stop if the lock PR's Emacs is not cached
+        # Failing rather than skipping: a skipped required check counts as
+        # passed.
+        if: needs.emacs-cache.result != 'success' && needs.emacs-cache.result != 'skipped'
+        env:
+          RESULT: ${{ needs.emacs-cache.result }}
+        run: |
+          echo "::error::The Emacs check ended '$RESULT'; not building Emacs from source here."
+          exit 1
+
       - uses: actions/checkout@v5
 
       - name: Install Nix
@@ -129,6 +226,66 @@ jobs:
         # The commands live in the script, which hooks and preflight run too
         # (ADR 0032). No file arguments: CI checks the whole tree.
         run: bin/check-flake.sh
+
+      - name: Closure diff of the lock PR against its base
+        # Every host, base against what lands (the PR's merge commit). The
+        # base is built from a `git archive` of it; a path: flake of the tree
+        # evaluates to the same system as the checkout (measured 2026-12-05).
+        # The store cache above was restored by prefix from the newest entry,
+        # normally main's, so the base is mostly in the store already.
+        # Judged by the closure job, so that a failure here does not fail
+        # this one.
+        id: closure
+        if: github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action'
+        continue-on-error: true
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE"
+          mkdir "$RUNNER_TEMP/base"
+          git archive "$BASE" | tar -x -C "$RUNNER_TEMP/base"
+          hosts=$(nix eval .#darwinConfigurations --no-update-lock-file --raw \
+            --apply 'hs: builtins.concatStringsSep "\n" (builtins.attrNames hs)')
+          : >"$RUNNER_TEMP/closure.diff"
+          for host in $hosts; do
+            attr="darwinConfigurations.$host.system"
+            head=$(nix build --no-update-lock-file --no-link --print-out-paths ".#$attr")
+            base=$(nix build --no-update-lock-file --no-link --print-out-paths "path:$RUNNER_TEMP/base#$attr")
+            nix store diff-closures "$base" "$head" >>"$RUNNER_TEMP/closure.diff"
+          done
+          delim=EOF_$(openssl rand -hex 16)
+          {
+            echo "diff<<$delim"
+            cat "$RUNNER_TEMP/closure.diff"
+            echo "$delim"
+            echo produced=true
+          } >>"$GITHUB_OUTPUT"
+
+  closure:
+    name: 'Lock PR: closure diff'
+    # The flake job builds both systems, on the one macOS runner it already
+    # has; this judges the diff it hands over.
+    runs-on: ubuntu-latest
+    needs: flake
+    if: >-
+      !cancelled() &&
+      github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Nothing added or removed that no input move explains
+        env:
+          PRODUCED: ${{ needs.flake.outputs.closure-produced }}
+          DIFF: ${{ needs.flake.outputs.closure-diff }}
+        # pipefail carries the script's exit status past tee.
+        run: |
+          set -euo pipefail
+          if [ "$PRODUCED" != true ]; then
+            echo "::error::The flake job produced no closure diff; see its 'Closure diff' step."
+            exit 1
+          fi
+          printf '%s\n' "$DIFF" | bin/check-closure-diff.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
   nix-lint:
     name: Nix format & lint
@@ -330,6 +487,9 @@ jobs:
 
       - name: Agent guard decides as expected
         run: bin/check-agent-guard.sh
+
+      - name: Closure-diff check decides as expected
+        run: bin/check-closure-diff-cases.sh
 
       - name: Plugin pins do not ride along with other changes
         # `:Lazy update` writes config/nvim/lazy-lock.json whenever the editor

@@ -1,6 +1,7 @@
-# Re-run this repository's CI jobs that GitHub never gave a runner, and
-# notify the owner when the lock PR's CI still has none after the last
-# re-run (ADR 0040, #367). The logic is in the two reusable workflows.
+# Re-run this repository's CI jobs that GitHub never gave a runner, and tell
+# the owner when the weekly lock PR's CI still fails after that (ADR 0040,
+# #367). The logic is in the two reusable workflows; this decides when to
+# call them. hypatia-tile/nix-packages calls them the same way.
 
 name: Retry capacity failures
 
@@ -9,10 +10,7 @@ on:
     workflows: [CI]
     types: [completed]
 
-permissions:
-  actions: write
-  checks: read
-  issues: write
+permissions: {}
 
 jobs:
   retry:
@@ -23,19 +21,61 @@ jobs:
       (github.event.workflow_run.conclusion == 'failure' ||
        github.event.workflow_run.conclusion == 'cancelled' ||
        github.event.workflow_run.conclusion == 'timed_out')
+    permissions:
+      actions: write
+      checks: read
     uses: ./.github/workflows/retry-capacity.yml
     with:
       run-id: ${{ github.event.workflow_run.id }}
 
-  notify:
+  final:
+    name: Read the lock PR's final CI conclusion
     needs: retry
+    # For a run that did not pass: also when retry was skipped, for a later
+    # attempt the owner started, and when retry itself failed, since the PR
+    # is then held all the same. Not for a re-run that retry started, which
+    # it waits for itself, and not for a fork's branch of that name.
     if: >-
-      needs.retry.outputs.exhausted == 'true' &&
-      github.event.workflow_run.head_branch == 'update_flake_lock_action'
+      always() &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_branch == 'update_flake_lock_action' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.run_attempt == 1 ||
+       github.event.workflow_run.triggering_actor.login != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      held: ${{ steps.read.outputs.held }}
+    steps:
+      - name: Re-read the run, after any re-runs
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          conclusion=$(gh api "repos/$REPO/actions/runs/$RUN_ID" -q .conclusion)
+          echo "Final conclusion: $conclusion"
+          if [ "$conclusion" = success ]; then
+            echo held=false >>"$GITHUB_OUTPUT"
+          else
+            echo held=true >>"$GITHUB_OUTPUT"
+          fi
+
+  notify:
+    needs: [retry, final]
+    if: always() && needs.final.outputs.held == 'true'
+    # In this repository the caller's GITHUB_TOKEN comments on the issue.
+    permissions:
+      issues: write
     uses: ./.github/workflows/notify-lock-chain.yml
     with:
       message: >-
-        The lock PR's [CI run](${{ github.event.workflow_run.html_url }}) in
-        hypatia-tile/dotfiles-mac still had jobs that GitHub never gave a
-        runner, after the last automatic re-run. The PR is held. Re-run it
-        with `gh run rerun ${{ github.event.workflow_run.id }} --failed`.
+        dotfiles-mac's lock PR is held: its [CI run](${{ github.event.workflow_run.html_url }})
+        did not pass.${{ needs.retry.outputs.exhausted == 'true' && format(' Jobs were still
+        never given a runner after the last automatic re-run; re-run them with
+        `gh run rerun {0} --failed`.', github.event.workflow_run.id)
+        || ' Look at the failed checks; a lock PR that a check holds needs the owner.' }}

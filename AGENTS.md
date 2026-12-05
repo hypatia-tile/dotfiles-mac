@@ -101,8 +101,9 @@ stop, rather than working around it.
   decision gets a new ADR that supersedes the old one. Use the `adr-new`
   skill.
 - **`flake.lock` moves only in dedicated commits** (ADR 0011), which
-  `bin/check-lock.sh` enforces at commit time and in CI. The weekly
-  workflow opens the PRs and merging is always manual. Build and check
+  `bin/check-lock.sh` enforces at commit time and in CI. The update
+  workflow opens the lock PRs, and they merge themselves once every
+  required check passes (ADR 0040); the switch stays the owner's. Build and check
   invocations pass `--no-update-lock-file` so they never mutate the lock as a
   side effect; ad-hoc `nix flake update` is denied in tooling.
 - **Deferred work lives in GitHub Issues**, not as TODOs in documents
