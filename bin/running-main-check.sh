@@ -15,12 +15,48 @@
 # this check would fire on every ordinary run. Use it after merging, which is
 # where the `ship-pr` skill names it.
 #
-# Usage: bin/running-main-check.sh
-# Exit:  0 running `main`; 1 drifted; 2 could not tell
+# With --hook it is the Claude Code SessionStart hook of ADR 0040,
+# decision 7: lock PRs now merge themselves, so a switch can be waiting
+# without the owner having merged anything. It fetches origin's `main`
+# rather than reading the local branch, which the owner may not have pulled,
+# and evaluates the system's store path instead of building it, so that a
+# session starts in seconds. It prints only when a switch is waiting, and
+# always exits 0: a session must start whatever this finds.
+#
+# Usage: bin/running-main-check.sh [--hook]
+# Exit:  0 running `main`; 1 drifted; 2 could not tell (always 0 with --hook)
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 flake="git+file://${repo_root}?ref=refs/heads/main"
+
+if [ "${1-}" = --hook ]; then
+  # A failed fetch leaves the last fetched origin/main, which is still worth
+  # comparing with.
+  git -C "$repo_root" fetch --quiet origin main 2>/dev/null || true
+  flake="git+file://${repo_root}?ref=refs/remotes/origin/main"
+  host=$(
+    nix eval --raw --no-update-lock-file "${flake}#darwinConfigurations" \
+      --apply 'cs: builtins.head (builtins.attrNames cs)' 2>/dev/null
+  ) || exit 0
+  main=$(
+    nix eval --raw --no-update-lock-file \
+      "${flake}#darwinConfigurations.${host}.system.outPath" 2>/dev/null
+  ) || exit 0
+  running=$(readlink /run/current-system 2>/dev/null) || exit 0
+  if [ "$running" != "$main" ]; then
+    echo "A switch is waiting: this machine is not running origin/main."
+    echo "  running:     $running"
+    echo "  origin/main: $main"
+    echo "Tell the owner, who pulls main and switches:"
+    echo "  git switch main && git pull --ff-only && sudo darwin-rebuild switch --flake .#${host}"
+    echo "Expected only while a branch is being tried (ADR 0022)."
+  fi
+  exit 0
+elif [ $# -ne 0 ]; then
+  echo "usage: $(basename "$0") [--hook]" >&2
+  exit 2
+fi
 
 # Ask the flake for the host rather than deriving it from a filename: the
 # attribute is the `hostname` inside hosts/*.nix, which need not match the
