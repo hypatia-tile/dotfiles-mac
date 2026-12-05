@@ -1,0 +1,41 @@
+# Re-run this repository's CI jobs that GitHub never gave a runner, and
+# notify the owner when the lock PR's CI still has none after the last
+# re-run (ADR 0040, #367). The logic is in the two reusable workflows.
+
+name: Retry capacity failures
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  issues: write
+
+jobs:
+  retry:
+    # A run's first attempt only: the reusable job waits for its own
+    # re-runs, so a later attempt is never a new case.
+    if: >-
+      github.event.workflow_run.run_attempt == 1 &&
+      (github.event.workflow_run.conclusion == 'failure' ||
+       github.event.workflow_run.conclusion == 'cancelled' ||
+       github.event.workflow_run.conclusion == 'timed_out')
+    uses: ./.github/workflows/retry-capacity.yml
+    with:
+      run-id: ${{ github.event.workflow_run.id }}
+
+  notify:
+    needs: retry
+    if: >-
+      needs.retry.outputs.exhausted == 'true' &&
+      github.event.workflow_run.head_branch == 'update_flake_lock_action'
+    uses: ./.github/workflows/notify-lock-chain.yml
+    with:
+      message: >-
+        The lock PR's [CI run](${{ github.event.workflow_run.html_url }}) in
+        hypatia-tile/dotfiles-mac still had jobs that GitHub never gave a
+        runner, after the last automatic re-run. The PR is held. Re-run it
+        with `gh run rerun ${{ github.event.workflow_run.id }} --failed`.
