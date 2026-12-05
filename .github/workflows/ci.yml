@@ -331,6 +331,9 @@ jobs:
       - name: Agent guard decides as expected
         run: bin/check-agent-guard.sh
 
+      - name: Closure-diff check decides as expected
+        run: bin/check-closure-diff-cases.sh
+
       - name: Plugin pins do not ride along with other changes
         # `:Lazy update` writes config/nvim/lazy-lock.json whenever the editor
         # is asked to update, so the pins land in whatever branch happens to be
