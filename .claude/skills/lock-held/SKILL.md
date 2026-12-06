@@ -80,6 +80,11 @@ nothing from a session but the post-switch check at the end.
      addition.
    - an upstream change in `nixpkgs`: a package split, renamed or dropped,
      found in the nixpkgs commits between the two revisions.
+   - an upstream change in nix-darwin or Home Manager, found in their
+     commits between the two revisions. dotfiles-mac#375 held
+     `launchd-certificate: ∅ → ε`, which Home Manager's
+     "launchd: provide standalone certificate fallback" added: it wraps
+     each launchd agent's command in a script.
 
    Investigate by flake reference or in a detached worktree, never in a
    sibling checkout and never with `gh pr checkout` (#334):
@@ -89,8 +94,12 @@ nothing from a session but the post-switch check at the end.
    `checks.aarch64-darwin.darwin`.
 
    When every line is explained, report the explanations and hand over the
-   merge, with the repository's method from the table: for example
-   `! gh pr merge <n> -R hypatia-tile/nix-packages --rebase`. Never
+   merge, with the repository's method from the table and `--admin`: for
+   example `! gh pr merge <n> -R hypatia-tile/nix-packages --rebase --admin`.
+   The failed check blocks every other merge; each repository's ruleset
+   lets the admin role bypass it only through a pull request, so `--admin`
+   is the one way a held PR merges and a direct push to `main` stays
+   refused. Never
    `--squash` for nix-packages or here, so the lock commit survives
    (ADR 0011). When a line is not explained, the PR stays held: say what is
    unexplained. Holding a week costs nothing; the next run supersedes it.
