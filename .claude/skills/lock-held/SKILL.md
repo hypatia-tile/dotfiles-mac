@@ -46,7 +46,8 @@ nothing from a session but the post-switch check at the end.
    | What failed | Cause | What moves it on |
    |---|---|---|
    | Jobs annotated "was not acquired by Runner", after the automatic re-runs | GitHub's macOS capacity | `! gh run rerun <run> --failed -R <repo>` |
-   | The update run's push: `Permission … denied to …[bot]` (403) | The lock branch is older than a workflow change on `main`: moving it changes `.github/workflows/`, which the App may not do | `! gh pr close <n> -R <repo> --delete-branch`, then start the update again with `! gh workflow run <file> -R <repo>` |
+   | The update run's push: `Permission … denied to …[bot]` (403), on a branch the run created fresh | The App lacks "Contents: Read and write", or the installation has not accepted a changed permission (2026-12-06) | The owner fixes it in the App's settings and accepts it under the installation's "Configure", then `! gh workflow run <file> -R <repo>` |
+   | The same 403, when the lock branch already existed | Possibly the branch is older than a workflow change on `main`: moving it changes `.github/workflows/`, which the App has no permission for | `! gh pr close <n> -R <repo> --delete-branch`, then start the update again with `! gh workflow run <file> -R <repo>` |
    | emacs-flake's update run, at the frame-transparency check | The patch no longer applies (hypatia-tile/emacs-flake#2) | A change in emacs-flake, from a session in that checkout (ADR 0039) |
    | `Lock PR: flake.lock only` | The workflow misfired | Stop and report; nothing to merge |
    | `Lock PR: Emacs in hypatia-emacs.cachix.org` | The PR's `nixpkgs` asks for an Emacs that emacs-flake has not built | Step 3 |
