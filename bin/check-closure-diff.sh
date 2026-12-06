@@ -5,8 +5,8 @@
 #
 # It reads `nix store diff-closures BASE HEAD` on stdin and judges each line:
 #
-#   name: 1.0 → 1.1, +12.3 KiB   a version change: passes
-#   name: +12.3 KiB              a size change alone: passes
+#   name: 1.0 → 1.1, 12.3 KiB    a version change: passes
+#   name: -1.2 MiB               a size change alone: passes
 #   name: ∅ → 1.0                an addition: holds the PR
 #   name: 1.0 → ∅                a removal: holds the PR
 #
@@ -23,7 +23,9 @@
 #
 # Size changes never hold the PR. They are listed, with their net total, as
 # information; Nix prints a size only when it moved by 8 KiB or more, so the
-# total is of the listed changes. The report is Markdown on stdout, for
+# total is of the listed changes. A size is in KiB, MiB, GiB or TiB, with a
+# `-` when it shrank and no sign when it grew (measured on the first lock PR
+# of 2026-12-06, which an earlier version, expecting `+… KiB` only, held). The report is Markdown on stdout, for
 # $GITHUB_STEP_SUMMARY. ∅ means no version of that name on one side, ε an
 # empty version; colour codes are stripped.
 #
@@ -68,6 +70,19 @@ function key(name, vers,   k) {
 
 function kib(x) { return sprintf("%+.1f KiB", x) }
 
+# tokib(SIZE): a printed size, such as "-1.2 MiB", in KiB.
+function tokib(sz,   n, u) {
+  n = sz
+  sub(/ .*/, "", n)
+  u = sz
+  sub(/.* /, "", u)
+  n += 0
+  if (u == "MiB") return n * 1024
+  if (u == "GiB") return n * 1048576
+  if (u == "TiB") return n * 1073741824
+  return n
+}
+
 {
   line = $0
   sub(/^[ \t]+/, "", line)
@@ -79,16 +94,16 @@ function kib(x) { return sprintf("%+.1f KiB", x) }
   rest = substr(line, c + 2)
 
   size = ""
-  if (rest ~ /^[+-][0-9]+(\.[0-9]+)? KiB$/) {
+  if (rest ~ /^[+-]?[0-9]+(\.[0-9]+)? [KMGT]iB$/) {
     size = rest
     rest = ""
-  } else if (match(rest, /, [+-][0-9]+(\.[0-9]+)? KiB$/)) {
+  } else if (match(rest, /, [+-]?[0-9]+(\.[0-9]+)? [KMGT]iB$/)) {
     size = substr(rest, RSTART + 2)
     rest = substr(rest, 1, RSTART - 1)
   }
   if (size != "") {
     sizes[++nsize] = name ": " size
-    total += size + 0
+    total += tokib(size)
   }
   if (rest == "") next
 

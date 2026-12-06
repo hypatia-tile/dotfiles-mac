@@ -66,6 +66,17 @@ expect 0 "hash rename, a full 40-digit hash" \
   "foo-0123456789abcdef0123456789abcdef01234567: ε → ∅"$'\n'"foo-abcdef0: ∅ → ε"$'\n'
 expect 0 "release to nightly: the hash appears" \
   "neovim-unwrapped: 0.12.4 → ∅"$'\n'"neovim-unwrapped-ca37970: ∅ → ε"$'\n'
+expect 0 "a size that grew has no sign" "cursor-cli: 0-unstable-2026-11-19 → 0-unstable-2026-11-22, ${red}935.6 KiB${off}"$'\n' \
+  "cursor-cli: 935.6 KiB"
+expect 0 "sizes in MiB and GiB count toward the net total" \
+  "a: ${red}1.0 GiB${off}"$'\n'"b: ${green}-512.0 MiB${off}"$'\n'"c: ${red}512.0 KiB${off}"$'\n' \
+  "Net of the listed changes: +524800.0 KiB (+512.5 MiB)"
+# The first lock PR the check judged (hypatia-tile/nix-packages#34,
+# 2026-12-06), which the version that knew only `+… KiB` held: a MiB size
+# hid the removal that pairs with each addition.
+expect 0 "hash renames with MiB sizes (nix-packages#34)" \
+  "cursor-cli: 0-unstable-2026-11-19 → 0-unstable-2026-11-22, ${red}935.6 KiB${off}"$'\n'"darwin-system: 26.11, 26.11.594c680 → 27.05, 27.05.6372151"$'\n'"neovim-unwrapped: ∅ → 9ac77ca, ${red}27.2 MiB${off}"$'\n'"neovim-unwrapped-ca37970: ε → ∅, ${green}-27.2 MiB${off}"$'\n'"tree-sitter-c-neovim: ∅ → 9ac77ca, ${red}662.4 KiB${off}"$'\n'"tree-sitter-c-neovim-ca37970: ε → ∅, ${green}-662.4 KiB${off}"$'\n'"tree-sitter-vim-neovim: ∅ → 9ac77ca, ${red}1.2 MiB${off}"$'\n'"tree-sitter-vim-neovim-ca37970: ε → ∅, ${green}-1.2 MiB${off}"$'\n' \
+  "Renames: a trailing commit hash changed (3)"
 expect 0 "leading indentation and blank lines" $'\n'"  libuv: 1.52.1 → 1.53.0"$'\n\n'
 
 # --- must hold ----------------------------------------------------------------
@@ -85,6 +96,8 @@ expect 1 "different bases with hashes" \
 expect 1 "one removal pairs with one addition only" \
   "foo-ca37970: ε → ∅"$'\n'"foo-cb48904: ∅ → ε"$'\n'"foo-d714648: ∅ → ε"$'\n' \
   "**Held:** 1"
+expect 1 "an addition with a MiB size" "ripgrep: ∅ → 15.0.0, ${red}5.0 MiB${off}"$'\n' \
+  "added: \`ripgrep: ∅ → 15.0.0\`"
 expect 1 "a hold among passing lines" \
   "libuv: 1.52.1 → 1.53.0"$'\n'"git: +24.0 KiB"$'\n'"jq: ∅ → 1.8.1"$'\n'
 
