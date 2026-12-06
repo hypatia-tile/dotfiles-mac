@@ -165,5 +165,6 @@ window elapsed).
 4. First manual `nix flake update` in a dedicated PR (ADR 0011). — done
    (PR #41, merged 2026-08-16, as a dedicated `chore(deps)` commit).
 
-The checklist is complete; the recurring successor to item 4 is the weekly
-workflow, reviewed with the `lock-review` skill.
+The checklist is complete; the recurring successor to item 4 is the lock
+chain of ADR 0040, whose PRs merge themselves; `lock-held` is for one that
+stops.

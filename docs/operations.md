@@ -99,8 +99,9 @@ does, comparing the live domain with the declaration ID by ID.
 `flake.lock` updates are manual, in dedicated commits (ADR 0011).
 `nix flake update` (update everything) stays denied in the guardrails; use
 `nix flake lock --update-input <name>` for targeted bumps. The weekly
-`update-flake-lock` workflow is enabled (ADR 0018) and opens PRs on schedule;
-merging is always manual, and reviewing one is the `lock-review` skill.
+`update-flake-lock` workflow opens the lock PRs, which merge themselves once
+their checks pass (ADR 0040); one that a check holds is the `lock-held`
+skill.
 
 ## 2. Home Manager placement semantics (hard-won)
 

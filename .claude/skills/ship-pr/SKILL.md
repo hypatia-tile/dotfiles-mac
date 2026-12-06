@@ -117,5 +117,6 @@ from shipping #239 as #241, #242, #246 and #244 (#255).
   owner's (ADR 0003, ADR 0008).
 - One PR per concern; if unrelated changes are mixed on the branch, stop
   and say so instead of shipping them together.
-- A `chore(deps): update flake.lock` PR is opened by the weekly workflow, not
-  from a local branch — it is reviewed with `lock-review`, not shipped here.
+- A `chore(deps): update flake.lock` PR is opened by the update workflow, not
+  from a local branch, and merges itself (ADR 0040). One that a check held is
+  `lock-held`'s, not shipped here.
