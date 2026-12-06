@@ -67,7 +67,7 @@ that check is how they know it took.
 | Agent skill for every repository (user scope) | `config/agents/skills/<name>/SKILL.md` + its name in the `skills` list of `modules/home/payloads/shared.nix`, which links it into both agents | ADR 0028, 0034 |
 | Instructions every agent session loads (user scope) | `config/agents/instructions.md` — already placed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (a store copy, live at the next switch); keep it to pointers, the substance belongs in a skill | ADR 0033, 0034 |
 | Agent skill for this repository only (project scope) | `.claude/skills/<name>/SKILL.md` + a `!.claude/skills/<name>` line in `.gitignore` + a `.codex/skills/<name>` symlink | ADR 0019 |
-| `flake.lock` | **not here** — use `lock-review` | ADR 0011 |
+| `flake.lock` | **not here** — the update workflows move it (ADR 0040); `lock-held` when one is held | ADR 0011 |
 
 Everything user-facing belongs to Home Manager; the darwin layer holds only
 what the system requires (ADR 0006). `programs.*` is **not** the default form

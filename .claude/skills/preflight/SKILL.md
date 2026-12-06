@@ -33,8 +33,8 @@ Run from the repository root.
    then `nix store diff-closures /run/current-system ./result`.
    Present the full diff. A package *version* change is a red flag here: this
    check does not touch the lock, so nothing should move. The one exception is
-   a deliberate `flake.lock` update, which is reviewed with the `lock-review`
-   skill and inverts this criterion. Additions and removals must map to the
+   a `flake.lock` update, whose closure diff CI judges with the opposite
+   criterion (ADR 0040; `lock-held` when it holds one). Additions and removals must map to the
    change under review.
 
    **For a payload-only change the expected diff is empty, and that is the
@@ -56,7 +56,8 @@ Run from the repository root.
    them as step 2's: they must show the change and nothing else. Read the
    Brewfile diff too, because a cask or brew change leaves the closure diff
    empty while the store path still moves. It writes no `flake.lock`; this
-   host takes the change only when its input moves (`lock-review`).
+   host takes the change when nix-packages' merge starts its lock update,
+   whose closure diff holds the PR for the addition or removal (`lock-held`).
 
 ## Intentionally CI-only
 

@@ -119,8 +119,8 @@ stop, rather than working around it.
   - fixing an `agent-guard` refusal of something the rules allow, never a
     change that lets through more than the rules allow;
   - recording a gap it finds as an inbox entry (`inbox`);
-  - reviewing an open lock PR (`lock-review`) and naming the check after a
-    switch. The merge and the switch stay the owner's.
+  - finding why the lock chain stopped (`lock-held`) and naming the check
+    after a switch. A merge, a re-run and the switch stay the owner's.
 
   The outcome of an inbox entry at triage is not on this list; it stays the
   owner's. An issue is taken up when the owner asks (`take-issue`).

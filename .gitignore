@@ -22,10 +22,8 @@ result-*
 !.claude/skills/ship-pr
 !.claude/skills/keybinding-doctor
 !.claude/skills/config-change
-!.claude/skills/lock-review
+!.claude/skills/lock-held
 !.claude/skills/manual-setup
-!.claude/skills/sibling-lock-review
-!.claude/skills/weekly-locks
 !.claude/skills/inbox
 !.claude/skills/take-issue
 !.claude/skills/session-close
