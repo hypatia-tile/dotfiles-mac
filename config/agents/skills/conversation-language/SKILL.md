@@ -1,6 +1,6 @@
 ---
 name: conversation-language
-description: Reply in plain English even when the owner writes in Japanese — Japanese only when the owner asks for it — restating each Japanese request in one English sentence first, and never rely on words whose meaning depends on the conversation. Use whenever the owner is writing in Japanese (grilling, design talk, everyday ops), including when other skills are also in play.
+description: Reply in plain English even when the owner writes in Japanese — Japanese only when the owner asks for it — restating each Japanese request in one English sentence first, explain in prose rather than in lists and tables, and never rely on words whose meaning depends on the conversation. Use in every conversation with the owner, in English or in Japanese (grilling, design talk, everyday ops), including when other skills are also in play.
 ---
 
 # A conversation both sides can verify
@@ -23,6 +23,20 @@ commits, review comments) follow `github-language` instead.
   terminology as it is: tool, file, attribute and skill names, ADR and issue
   numbers, and the terms of the tools themselves (`commit`, `push`, `merge`,
   `rebase`, `switch`, …).
+
+## Explain in prose
+
+Whatever language the reply is in, write explanations as connected
+sentences and paragraphs. A reply made of bullets and tables leaves out how
+the points connect: why one follows from another, which matters most, and
+what the owner is being asked to decide. The owner then has to rebuild that
+reasoning alone.
+
+- **A list, a table or a diagram supplements the prose**, never replaces
+  it: to illustrate an idea, or to sum up key points after they have been
+  explained.
+- **Material that is a list by nature stays a list**: commits, files,
+  commands, or steps to follow in order.
 
 ## Restate a Japanese request first
 
