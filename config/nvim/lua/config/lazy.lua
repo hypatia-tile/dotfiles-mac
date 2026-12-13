@@ -16,6 +16,9 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup {
   spec = { { import = "plugins" } },
+  -- Plugins with `dev = true` load from the owner's local checkout, and from
+  -- GitHub where there is none (dict.nvim, #287).
+  dev = { path = "~/ghqrepo/github.com/hypatia-tile", fallback = true },
   install = { colorscheme = { "catppuccin-mocha", "tokyonight-moon" } },
   concurrency = 10,
   checker = {
