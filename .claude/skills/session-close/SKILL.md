@@ -21,6 +21,8 @@ their results have nowhere to go but a second pass.
    - Bring your own list: corrections made this session, a claim you had
      to take back, a step that failed and why, a rule that was unclear.
      Cite the commit, PR or comment for each.
+   - For each skill used this session, name any part that was wrong, not
+     needed, or missing (ADR 0041).
    - Agree on what each point becomes: an inbox entry, a comment on an
      open issue it belongs to, or nothing. Nothing is recorded yet.
 2. **Review the agent's memory, note by note, with the owner.** For Claude
@@ -41,6 +43,13 @@ their results have nowhere to go but a second pass.
    of something is moved, not kept. Check a note's claims against the
    current tree before proposing to move it; memory reflects when it was
    written.
+   **Skill sweep.** If the newest issue titled `Skill sweep` was closed
+   more than a month ago, or there is none, offer the sweep (ADR 0041):
+   list the skills in `.claude/skills/` and `config/agents/skills/` that no
+   transcript in `~/.claude/projects/` invoked since then, and for each
+   propose delete, shorten or keep, citing the last sweep's reason if there
+   is one. The owner decides; the outcomes go into a new issue
+   `Skill sweep YYYY-MM`, closed once its changes are committed.
 3. **Record what steps 1 and 2 produced.**
    - New ideas and lessons go to the inbox through `inbox`, one comment
      each. Something that belongs to an open issue is a comment there.
