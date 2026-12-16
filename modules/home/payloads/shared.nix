@@ -31,8 +31,8 @@ let
   skills = [
     "clangd-check"
     "conversation-language"
+    "fool-customer"
     "github-language"
-    "grilling"
     "handoff"
     "host-environment"
     "improvement-chat"

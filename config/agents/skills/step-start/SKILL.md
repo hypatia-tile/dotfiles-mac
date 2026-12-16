@@ -13,7 +13,7 @@ Run one step of a learning project. **This skill never writes code.** It produce
 
 ## Before starting
 
-1. Read `docs/roadmap.md`. If it does not exist, the project has no agreed plan yet — propose settling the design with `grilling` first, and stop here.
+1. Read `docs/roadmap.md`. If it does not exist, the project has no agreed plan yet — propose settling the design with `fool-customer` first, and stop here.
 2. Read the roadmap's working-contract section — its heading differs between repositories — and **follow that repository's own contract**. Who writes code, who runs commands, and which directories the AI may write vary per repository.
 3. Run `gh issue list --state open`. If the previous step's issue is still open, **do not start a new step** — push for review and closure of that one first.
 4. Run `git status`. A dirty working tree means the previous step has leftovers. Clear them first.

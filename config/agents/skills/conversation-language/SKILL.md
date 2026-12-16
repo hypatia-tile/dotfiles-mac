@@ -1,6 +1,6 @@
 ---
 name: conversation-language
-description: Reply in plain English even when the owner writes in Japanese — Japanese only when the owner asks for it — restating each Japanese request in one English sentence first, explain in prose rather than in lists and tables, and never rely on words whose meaning depends on the conversation. Use in every conversation with the owner, in English or in Japanese (grilling, design talk, everyday ops), including when other skills are also in play.
+description: Reply in plain English even when the owner writes in Japanese — Japanese only when the owner asks for it — restating each Japanese request in one English sentence first, explain in prose rather than in lists and tables, and never rely on words whose meaning depends on the conversation. Use in every conversation with the owner, in English or in Japanese (fool-customer, design talk, everyday ops), including when other skills are also in play.
 ---
 
 # A conversation both sides can verify
