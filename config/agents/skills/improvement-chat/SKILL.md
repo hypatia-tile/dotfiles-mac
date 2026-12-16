@@ -1,6 +1,6 @@
 ---
 name: improvement-chat
-description: Open a casual conversation about the current repository's design and operation, surface what could be improved, and — once the owner agrees on one candidate — hand it to grilling. Use when the owner wants to chat, look back, or find something worth improving without a concrete task yet. The owner may phrase this in Japanese ("雑談しよう", "改善点を探したい", "何か気になるところある?").
+description: Open a casual conversation about the current repository's design and operation, surface what could be improved, and — once the owner agrees on one candidate — hand it to fool-customer. Use when the owner wants to chat, look back, or find something worth improving without a concrete task yet. The owner may phrase this in Japanese ("雑談しよう", "改善点を探したい", "何か気になるところある?").
 ---
 
 # Improvement chat
@@ -39,7 +39,7 @@ Then open with a question, not a list of findings.
 - **Check what is already recorded.** If a candidate is an open issue, say so
   and read it; the reason it was deferred is usually written down there.
 
-## Handing over to grilling
+## Handing over to fool-customer
 
 A candidate is worth naming when the owner reacts to it, when the same
 friction shows up more than once, or when the documents and the repository
@@ -47,13 +47,13 @@ disagree.
 
 Name it in two or three sentences: what it is, why it matters, and what is
 already known. Then ask whether to work it through. **Only on an explicit
-yes**, run the **`grilling`** skill on that one candidate. On anything else,
-go back to the chat, or end it if the owner is done.
+yes**, run the **`fool-customer`** skill on that one candidate. On anything
+else, go back to the chat, or end it if the owner is done.
 
-One candidate per grilling. Others that came up are listed at the end, not
-grilled in the same pass.
+One candidate per `fool-customer` session. Others that came up are listed at
+the end, not worked through in the same pass.
 
-## After grilling
+## After fool-customer
 
 Summarise the shared understanding, then propose where it should be recorded —
 an issue, a decision record, a skill — following the repository's own rules

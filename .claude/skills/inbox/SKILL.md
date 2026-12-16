@@ -31,7 +31,7 @@ idea waits for it.
 ## Record an idea
 
 1. **Spar briefly if the idea is vague.** Two or three exchanges to find what
-   the owner actually wants to do. This is not `grilling`: settle what the
+   the owner actually wants to do. This is not `fool-customer`: settle what the
    idea is, not how to do it.
 2. **Check it is new.** Search the open issues and the inbox's body and
    comments. If an issue already covers it, say so instead of recording it.

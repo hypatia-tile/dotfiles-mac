@@ -22,7 +22,7 @@ Find out what already exists — not to prefill the answers, which are the
 owner's, but to know what is being replaced.
 
 1. `docs/roadmap.md` — the steps, and any working-contract section. If there is
-   no roadmap, there is no plan yet: propose settling that with `grilling`
+   no roadmap, there is no plan yet: propose settling that with `fool-customer`
    first, and stop here.
 2. `.claude/skills/` — a repository that already carries its own conventions
    skill has decisions in it that must not be lost.
@@ -32,8 +32,8 @@ Say in one line what you found and what the conversation will replace.
 
 ## The conversation
 
-Run it with the **`grilling`** skill, on the subject of how this repository runs
-a step from start to close.
+Run it with the **`fool-customer`** skill, on the subject of how this
+repository runs a step from start to close.
 
 **Bring no question list.** Which axes matter is what the conversation is for,
 and a checklist would reimpose the uniformity this skill exists to undo. Let

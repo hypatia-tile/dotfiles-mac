@@ -1,9 +1,9 @@
 ---
-name: grilling
+name: fool-customer
 description: Work through a plan or design with the user until it is clear enough to act on, explaining what they need to know before asking them to decide. Use when the user wants to stress-test a plan before building, or uses any 'grill' trigger phrases.
 ---
 
-# grilling
+# fool-customer
 
 ## Background
 
