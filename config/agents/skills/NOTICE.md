@@ -16,6 +16,8 @@ of its own, and this file does not grant one.
   there; moved into this repository on 2026-09-14 unchanged. As of 2026-09-05
   neither file matched its upstream counterpart, and `grilling` in particular
   has been rewritten upstream around a different questioning model.
+  `grilling` was rewritten here on 2026-12-17 to explain before it asks,
+  and to ask only about decisions that change what gets built (#386).
 
 The remaining skills — `clangd-check`, `conversation-language`,
 `github-language`, `host-environment`, `improvement-chat`, `scrap-note`,
