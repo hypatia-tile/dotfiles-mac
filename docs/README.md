@@ -16,7 +16,7 @@ different set, in `config/agents/skills/` (ADR 0028).
 | Skill | Use it when |
 |---|---|
 | `config-change` | Installing or removing a package, adding or editing a tool's configuration, a Homebrew entry, an environment variable, a macOS default. **The default entry point.** |
-| `lock-held` | The lock chain across emacs-flake, nix-packages and this repository stopped: a lock PR a check held, a failed update run, a notice on the `lock-chain` issue; and the check after a switch (ADR 0040) |
+| `lock-held` | Repairing what the session-start report found: a lock PR a check held, a failed update run, failed CI on `main`; and the check after a switch (ADR 0040, ADR 0042) |
 | `preflight` | Verifying a change against the CI gates before pushing |
 | `take-issue` | The owner asks to work on an issue: it becomes committed branches, stacked when it has stages |
 | `ship-pr` | A committed branch, or a stack of them, needs to become a green, mergeable PR |
