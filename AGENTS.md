@@ -78,6 +78,11 @@ stop, rather than working around it.
     date — before it is committed.
   - **No secrets, internal hostnames or personal paths** beyond
     `$HOME`-relative ones: every agent reads these in every repository.
+- **Report the remote state at the start of a session** (ADR 0042). Claude
+  Code gets it from a SessionStart hook; any other agent runs
+  `bin/remote-state-check.sh` itself before the owner's request. Each line it
+  prints goes into the first reply, and then the owner's request goes on;
+  `lock-held` repairs a finding when the owner asks.
 - **Run `preflight` before proposing a PR.** It mirrors every required CI gate
   locally. Skipping it has round-tripped PRs through CI on trivial format
   failures.
