@@ -95,7 +95,7 @@ abbr "v"="nvim"
 # terminal used to carry org.gnu.Emacs and now does not. macSKK keys 直接入力 to
 # the frontmost application's bundle identifier, so a bundle-less Emacs is one it
 # cannot register, and C-j goes to the input method instead of ddskk
-# (ADR 0031; manual-setup step 3). `open -b` also takes file arguments.
+# (ADR 0031). `open -b` also takes file arguments.
 abbr "em"="open -b org.gnu.Emacs"
 
 # The terminal Emacs has no bundle identifier either, and does not need one: the

@@ -18,9 +18,7 @@ result-*
 .claude/skills/*
 !.claude/skills/adr-new
 !.claude/skills/preflight
-!.claude/skills/ops-qa
 !.claude/skills/ship-pr
-!.claude/skills/keybinding-doctor
 !.claude/skills/config-change
 !.claude/skills/lock-held
 !.claude/skills/manual-setup

@@ -23,9 +23,7 @@ different set, in `config/agents/skills/` (ADR 0028).
 | `adr-new` | A decision needs recording |
 | `inbox` | An idea worth keeping is not an issue yet, or the inbox and roadmap need triage |
 | `session-close` | The owner wants to end a session: retrospective, memory review, recording, and a check that the next session can start stateless |
-| `ops-qa` | "How does X work here?" / "Why is it like this?" |
-| `keybinding-doctor` | A key or chord is swallowed, produces the wrong character, or fires the wrong command |
-| `manual-setup` | A fresh machine, or state the flake knowingly does not declare (macSKK's input source, dictionary and 直接入力 list) |
+| `manual-setup` | State the flake knowingly does not declare: the Emacs binary cache, the one registered Emacs, recompiling Emacs packages, the Git hooks |
 
 One sub-agent, specific to Claude Code, is defined in `.claude/agents/`:
 

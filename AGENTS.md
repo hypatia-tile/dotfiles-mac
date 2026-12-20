@@ -137,8 +137,7 @@ of that ADR.
   a tool "not running" or a layer "fine" from a single check — and remember
   macOS process names are case-sensitive, so `pgrep -x aerospace` is a false
   negative for the `AeroSpace` binary. Chase asymmetries (one chord works,
-  its neighbour does not) to a concrete cause. The `keybinding-doctor` skill
-  applies this to key interception specifically.
+  its neighbour does not) to a concrete cause.
 - **Check the tail of files you write.** The file-writing tool occasionally
   appends a stray closing tag (e.g. `</content>`) to a file it creates, which
   then breaks Nix evaluation or lint. `bin/check-stray-tags.sh` catches it,

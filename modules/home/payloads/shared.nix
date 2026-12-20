@@ -29,14 +29,10 @@ let
   # there, and an agent may create a skill of its own beside these.
   # bin/check-skills.sh fails a skill under config/agents/skills missing here.
   skills = [
-    "clangd-check"
     "conversation-language"
     "fool-customer"
     "github-language"
-    "handoff"
     "host-environment"
-    "improvement-chat"
-    "scrap-note"
     "step-review"
     "step-setup"
     "step-start"
