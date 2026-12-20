@@ -68,9 +68,9 @@ by the editor *and* committed. The skkeleton user dictionary is at
 this flake at `~/.local/share/skk/SKK-JISYO.L` (`pkgs.skkDictionaries.l` — the
 pinned nixpkgs has no `skk-dicts` attr). macSKK reads a **second copy** of that
 dictionary from inside its own sandbox container, placed by hand; the
-duplication is deliberate and ADR 0029 says why. Placing it is one of the
-steps in the `manual-setup` skill, which holds everything about this machine
-that a switch does not place.
+duplication is deliberate and ADR 0029 says why. The steps for placing it
+were removed from the `manual-setup` skill by ADR 0041 and are in its git
+history.
 
 Note the limit of the verification: a clean `config/nvim/bin/check` proves
 startup, not lazy-loaded plugins.
