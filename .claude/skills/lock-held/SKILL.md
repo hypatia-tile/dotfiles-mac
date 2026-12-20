@@ -1,6 +1,6 @@
 ---
 name: lock-held
-description: The lock chain across hypatia-tile/emacs-flake, hypatia-tile/nix-packages and this repository stopped — a lock PR that a required check held, an update run that failed and opened no PR, or a notice on the lock-chain status issue — so find where it stopped and why, say what explains it, and hand the owner the one step that moves it on (a re-run, a merge, a deferral, a fix). Also names the check after the owner's switch. Use when the owner asks about the weekly locks or a held lock PR, or a session starts with a lock-chain notice or a "switch is waiting" message. The owner may phrase this in Japanese ("週次のlock", "lock PRが止まっている").
+description: Repair what bin/remote-state-check.sh reported — a lock PR that a required check held, an update run that failed and opened no PR, in hypatia-tile/emacs-flake, hypatia-tile/nix-packages or this repository, or failed CI on main — by naming the cause and handing the owner the one step that moves it on (a re-run, a merge, a deferral, a fix, a restarted update). Also names the check after the owner's switch. Use when the owner asks to deal with such a finding or about the weekly locks, or after a "switch is waiting" message. The owner may phrase this in Japanese ("週次のlock", "lock PRが止まっている").
 ---
 
 # lock-held
@@ -14,30 +14,17 @@ itself once its required checks pass, and its merge starts the next:
 | hypatia-tile/nix-packages | `update-flake-lock.yml`, started by emacs-flake | `update_flake_lock_action` | rebase |
 | this repository | `update-flake-lock.yml`, started by nix-packages | `update_flake_lock_action` | rebase |
 
-The workflows comment on the open issue labelled `lock-chain` when something
-stops, and when a new lock lands here, which means a switch is waiting. A
-session sees the second through the `SessionStart` hook
-(`bin/running-main-check.sh --hook`).
-
-This skill is for when the chain stopped. A chain that runs through needs
+Noticing is not this skill's job (ADR 0042): `bin/remote-state-check.sh`
+reports each finding at session start, and the owner decides when to act.
+This skill repairs one finding once asked. A chain that runs through needs
 nothing from a session but the post-switch check at the end.
 
 ## Steps
 
-1. **Find where it stopped.** Go in chain order, and stop at the first
-   repository that is not done.
-   - The newest comments on the `lock-chain` issue:
-     `gh issue list --label lock-chain --state open --json number` and then
-     `gh issue view <n> --comments`.
-   - Each repository's open lock PR and its checks:
-     `gh pr list -R <repo> --head <lock branch> --state open --json number,headRefOid,autoMergeRequest`
-     and `gh pr checks <n> -R <repo>`.
-   - Each update workflow's latest run:
-     `gh run list -R <repo> --workflow <file> --limit 1`.
-
-   No open PR and a green run means that link is done, or had nothing to
-   update. A PR without `autoMergeRequest` was not opened by the chain:
-   treat it as any PR.
+1. **Start from the finding.** Its line names the repository, the PR or
+   run, and the command to look at it; run `bin/remote-state-check.sh` if
+   the session has none. With findings in more than one repository, repair
+   the earliest in chain order first: its merge starts the next update.
 
 2. **Name the cause.** Read the failed check's log
    (`gh run view <run> -R <repo> --log-failed`) and the job summary, and
@@ -53,7 +40,8 @@ nothing from a session but the post-switch check at the end.
    | `Lock PR: Emacs in hypatia-emacs.cachix.org` | The PR's `nixpkgs` asks for an Emacs that emacs-flake has not built | Step 3 |
    | `Lock PR: vulns reports nothing blocking` | A finding the bump does not fix | Step 4 |
    | `Lock PR: closure diff` | Something added or removed | Step 5 |
-   | A gate (lint, format, build) | Usually the new toolchain from the bump (ADR 0032); still a finding | A fix on its own branch in that repository: this one here, nix-packages through its sub-agent (`AGENTS.md`) |
+   | A gate (lint, format, build, nvim) | Usually the new toolchain from the bump (ADR 0032); still a finding | Step 6 |
+   | CI on `main` | A merged change broke a gate | Step 6, its first half: a fix on its own branch |
 
 3. **An Emacs cache miss.** Compare the `nixpkgs` revisions:
    `nix flake metadata --json github:hypatia-tile/<repo>/<sha>` for the held
@@ -104,7 +92,22 @@ nothing from a session but the post-switch check at the end.
    (ADR 0011). When a line is not explained, the PR stays held: say what is
    unexplained. Holding a week costs nothing; the next run supersedes it.
 
-6. **After the owner's switch, name the check.** Driven by what moved: the
+6. **A failed gate.** The fix never goes on the lock branch: `Lock PR:
+   flake.lock only` refuses anything else there, and the PR would merge
+   itself with a change nobody reviewed.
+   - **First**, fix it on its own branch in that repository: here as any change,
+     nix-packages through its sub-agent (`AGENTS.md`). Reproduce with the
+     PR's toolchain, built by flake reference
+     (`github:hypatia-tile/<repo>/<head sha>`). The fix PR goes through
+     `ship-pr`, and the owner merges it.
+   - **Then**, once it is merged, hand over the restart:
+     `! gh pr close <n> -R <repo> --delete-branch` and
+     `! gh workflow run <file> -R <repo>`. The fresh lock PR is tested
+     against a `main` that has the fix; re-running the held PR's jobs
+     would test the old one. It takes the newest inputs, so it may carry
+     a few more updates than the closed one.
+
+7. **After the owner's switch, name the check.** Driven by what moved: the
    daily tools whose version changed in this repository's last lock PR
    (its closure-diff job summary lists them). Start each and confirm it
    reports the new version; Neovim starts clean against its shipped
