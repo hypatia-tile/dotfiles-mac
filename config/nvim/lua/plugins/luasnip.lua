@@ -4,8 +4,10 @@ return {
   -- nightly deprecates, and the fix (e2b7972) is not released yet. Go back to
   -- version = "v2.*" once a release includes it.
   branch = "master",
-  -- install jsregexp (optional!).
-  build = "make install_jsregexp",
+  -- install jsregexp (optional!). Remove the old module first: Neovim has it
+  -- loaded while `Lazy restore` rebuilds it, and `make` copies over it in
+  -- place, which crashed Neovim with a segfault on Linux (#394).
+  build = "rm -f deps/luasnip-jsregexp.so && make install_jsregexp",
 
   config = function()
     local ls = require "luasnip"
