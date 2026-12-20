@@ -1,6 +1,9 @@
 return {
   "L3MON4D3/LuaSnip",
-  version = "v2.*", -- Replace <CurrentMajor> by the latest released major (first number of latest release)
+  -- master, not a v2.* release: v2.5.0 calls vim.F.if_nil, which Neovim
+  -- nightly deprecates, and the fix (e2b7972) is not released yet. Go back to
+  -- version = "v2.*" once a release includes it.
+  branch = "master",
   -- install jsregexp (optional!).
   build = "make install_jsregexp",
 
