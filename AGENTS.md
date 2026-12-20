@@ -115,12 +115,13 @@ stop, rather than working around it.
 - **Some work is started without being asked** (#255). When an agent comes
   across one of these, it does the work on its own branch, commits it, and
   reports it as it would any commit (ADR 0036). It still never pushes:
-  - fixing a gate that a `flake.lock` update broke;
   - fixing an `agent-guard` refusal of something the rules allow, never a
     change that lets through more than the rules allow;
   - recording a gap it finds as an inbox entry (`inbox`);
-  - finding why the lock chain stopped (`lock-held`) and naming the check
-    after a switch. A merge, a re-run and the switch stay the owner's.
+  - naming the check after a switch (`lock-held`).
+
+  A held lock PR, a failed update run and a failing `main` are reported, not
+  repaired: the repair, `lock-held`, starts when the owner asks (ADR 0042).
 
   The outcome of an inbox entry at triage is not on this list; it stays the
   owner's. An issue is taken up when the owner asks (`take-issue`).

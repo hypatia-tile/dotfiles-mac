@@ -38,6 +38,10 @@ Noticing and repairing are separate concerns.
 2. **It reports; the owner decides.** A finding goes into the session's
    first reply, and the session goes on with the owner's request.
    Vulnerabilities still come first and still block (`vuln-triage`).
+   An agent no longer starts the repair on its own: "fixing a gate that a
+   `flake.lock` update broke" and "finding why the lock chain stopped"
+   leave the list in `AGENTS.md` of work started without being asked
+   (#255), and wait for the owner, like the rest of `lock-held`.
 3. **Scope.** The lock chain across hypatia-tile/emacs-flake,
    hypatia-tile/nix-packages and this repository: a held lock PR and a
    failed update run. And failed CI on `main` in this repository. The
