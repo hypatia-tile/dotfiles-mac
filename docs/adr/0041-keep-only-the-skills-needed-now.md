@@ -1,6 +1,6 @@
 # 0041. Keep only the skills needed now, and prune them in small steps
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-17
 
 ## Context
