@@ -1,6 +1,6 @@
 # 0042. Report remote state at session start, and repair it separately
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
 
 ## Context
