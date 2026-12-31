@@ -131,6 +131,13 @@ stop, rather than working around it.
   The outcome of an inbox entry at triage is not on this list; it stays the
   owner's. An issue is taken up when the owner asks (`take-issue`).
 
+- **A change the owner made is reviewed, not finished** (ADR 0043). The
+  owner works by hand to keep their understanding of the system. When they
+  ask for a review, an agent gives findings and runs the mechanical
+  checks, and the owner makes every fix. It never edits or commits on the
+  owner's branch unless asked for that specific fix, and the list above
+  does not apply there. The procedure is `owner-review`.
+
 ## Working notes
 
 Lessons that cost something to learn and are not tied to one procedure.

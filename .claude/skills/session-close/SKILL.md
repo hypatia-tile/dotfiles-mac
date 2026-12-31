@@ -23,6 +23,9 @@ their results have nowhere to go but a second pass.
      Cite the commit, PR or comment for each.
    - For each skill used this session, name any part that was wrong, not
      needed, or missing (ADR 0041).
+   - Name which changes of the session the owner wrote and which the agent
+     wrote, each by commit or document (ADR 0043). Say it as a fact, not a
+     judgement; the owner decides what it means.
    - Agree on what each point becomes: an inbox entry, a comment on an
      open issue it belongs to, or nothing. Nothing is recorded yet.
 2. **Review the agent's memory, note by note, with the owner.** For Claude

@@ -19,6 +19,7 @@ different set, in `config/agents/skills/` (ADR 0028).
 | `lock-held` | Repairing what the session-start report found: a lock PR a check held, a failed update run, failed CI on `main`; and the check after a switch (ADR 0040, ADR 0042) |
 | `preflight` | Verifying a change against the CI gates before pushing |
 | `take-issue` | The owner asks to work on an issue: it becomes committed branches, stacked when it has stages |
+| `owner-review` | The owner made a change by hand and wants a review, or is about to try one: findings only, the owner fixes (ADR 0043) |
 | `ship-pr` | A committed branch, or a stack of them, needs to become a green, mergeable PR |
 | `adr-new` | A decision needs recording |
 | `inbox` | An idea worth keeping is not an issue yet, or the inbox and roadmap need triage |
@@ -48,7 +49,7 @@ Merged-but-not-switched is a normal intermediate state.
 | [`../CLAUDE.md`](../CLAUDE.md) | Claude Code specifics: the `settings.json` guardrails, how skills are tracked |
 | [`operations.md`](operations.md) | Day-to-day semantics: Home Manager placement rules, Nix on this machine, CI behavior, known quirks |
 | [`rollback.md`](rollback.md) | Recovery when a switch goes wrong |
-| [`adr/`](adr/) | The decisions, 0001–0042, with their rationale |
+| [`adr/`](adr/) | The decisions, 0001–0043, with their rationale |
 
 ## Pending input
 
