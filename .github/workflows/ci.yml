@@ -266,10 +266,17 @@ jobs:
     name: 'Lock PR: closure diff'
     # The flake job builds both systems, on the one macOS runner it already
     # has; this judges the diff it hands over.
+    #
+    # Not when the flake job was cancelled, as it is when GitHub never gives
+    # it a runner: this job would fail for want of a diff, and
+    # retry-capacity.yml would take that for a real failure and re-run
+    # nothing (#406). Skipped, it is re-run with the flake job, and the
+    # cancelled flake job, itself a required check, still holds the PR. A
+    # flake job that failed or was skipped still gets here and fails.
     runs-on: ubuntu-latest
     needs: flake
     if: >-
-      !cancelled() &&
+      !cancelled() && needs.flake.result != 'cancelled' &&
       github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action'
     steps:
       - uses: actions/checkout@v5
