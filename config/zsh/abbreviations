@@ -76,12 +76,16 @@ abbr "di"="docker images"
 abbr "dex"="docker exec -it"
 abbr "dlog"="docker logs -f"
 
-# tmux. Kept alongside herdr; #48 decided to keep both.
+# tmux.
 abbr "ta"="tmux attach"
 abbr "tat"="tmux attach -t"
 abbr "tl"="tmux list-sessions"
 abbr "tn"="tmux new-session"
 abbr "tnt"="tmux new-session -s"
+
+# herdr.
+abbr "hsl"="herdr session list --json | jq -r '.sessions[] | [.name, .running] | @tsv'"
+abbr "hsa"="herdr session attach"
 
 # Editor. `nvim`, not `vim`: this machine's editor is Neovim (EDITOR in
 # modules/home/base.nix and .zshrc, the configuration in config/nvim). It read
