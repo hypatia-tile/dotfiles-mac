@@ -134,11 +134,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798214317,
-        "narHash": "sha256-lfabD9A5NragDXq1rtAJHPgDts8vWSpjtxyeOfLyMLk=",
+        "lastModified": 1798797090,
+        "narHash": "sha256-ju3z49V99nWtqtO6N/BcKitHsTYTWPfkiCtXrEr2H2c=",
         "owner": "hypatia-tile",
         "repo": "nix-packages",
-        "rev": "ddb1d783f7816dd27b91dae91316992f8e71d454",
+        "rev": "8bf2f2fb29ee14a8b3928fa4991ae48c05f027c6",
         "type": "github"
       },
       "original": {
